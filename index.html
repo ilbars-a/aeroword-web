@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AeroWord">
+<meta name="theme-color" content="#0a1224">
+<title>AeroWord</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{
+  --night:#0a1224; --navy:#12213f; --card:#162a4d; --amber:#ffb738; --text:#f2f5fa; --muted:#93a1b8; --line:rgba(255,255,255,.1);
+  --phraseology:#3399ff; --abbreviations:#40ccb3; --dispatch:#ffb333; --cabin:#f2738c;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--night);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+header{position:sticky;top:0;z-index:5;padding:calc(env(safe-area-inset-top) + 10px) 18px 10px;background:rgba(10,18,36,.85);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+header h1{font-size:28px;margin:0;font-weight:800;letter-spacing:-.5px;flex:1}
+header .back{font-size:17px;color:var(--amber);display:none;padding:4px 8px 4px 0}
+header.sub h1{font-size:20px}
+header.sub .back{display:block}
+main{padding:16px 16px 24px;max-width:640px;margin:0 auto}
+.muted{color:var(--muted)}
+.label{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:22px 4px 8px}
+.label:first-child{margin-top:4px}
+
+.card{position:relative;background:linear-gradient(145deg,var(--navy),var(--night));border:1px solid var(--cc,var(--line));border-radius:24px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.card .top{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:800;letter-spacing:.5px;color:var(--cc)}
+.card .top .sp{flex:1}
+.icon-btn{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.07);display:grid;place-items:center;font-size:18px}
+.icon-btn.on{color:var(--amber)}
+.card .term{font-size:32px;font-weight:800;line-height:1.1;margin:14px 0 8px;letter-spacing:-.5px;word-break:break-word}
+.card .tr{font-size:19px;font-weight:650;color:var(--amber)}
+.card .ex{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-style:italic;line-height:1.45;color:#dbe3f0}
+.card .info{margin-top:10px;font-size:15px;line-height:1.45;color:var(--muted)}
+.hidden-meaning .tr,.hidden-meaning .ex,.hidden-meaning .info{display:none}
+
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:15px;border-radius:16px;font-weight:700;font-size:17px;background:var(--amber);color:#1a1200}
+.btn.ghost{background:rgba(255,255,255,.08);color:var(--text)}
+.btn.red{background:rgba(255,80,80,.18);color:#ff8a8a}
+.btn.green{background:#2fbf71;color:#04170c}
+.row{display:flex;gap:12px}
+.mt{margin-top:14px}
+
+.list{background:var(--card);border-radius:18px;overflow:hidden}
+.item{display:flex;align-items:center;gap:14px;padding:14px 16px;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.item:last-child{border-bottom:0}
+.item:active{background:rgba(255,255,255,.05)}
+.item .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;flex:none}
+.item .b{flex:1;min-width:0}
+.item .t{font-weight:650;font-size:16px}
+.item .s{font-size:14px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .chev{color:var(--muted);font-size:20px}
+.bar{height:5px;border-radius:5px;background:rgba(255,255,255,.1);margin-top:7px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:5px}
+.check{color:#2fbf71;font-weight:800}
+
+.search{width:100%;padding:13px 16px;border-radius:14px;border:0;background:var(--card);color:var(--text);font-size:16px;margin-bottom:14px;outline:none}
+.progress-text{text-align:center;font-size:13px;color:var(--muted);margin:8px 0 14px}
+.empty{text-align:center;padding:50px 20px;color:var(--muted)}
+.empty .big{font-size:48px;margin-bottom:10px}
+.empty h2{color:var(--text);margin:0 0 6px}
+
+nav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;background:rgba(10,18,36,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;padding:9px 0 7px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--muted)}
+nav button .e{font-size:22px;filter:grayscale(1);opacity:.6}
+nav button.active{color:var(--amber)}
+nav button.active .e{filter:none;opacity:1}
+
+.install{background:rgba(255,183,56,.1);border:1px solid rgba(255,183,56,.35);border-radius:16px;padding:14px 16px;font-size:14px;line-height:1.45;margin-bottom:16px}
+.install b{color:var(--amber)}
+.fade{animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<header id="hdr"><button class="back" id="back">‹ Geri</button><h1 id="title">AeroWord</h1></header>
+<main id="main"></main>
+<nav id="nav">
+  <button data-tab="today"><span class="e">🌅</span>Bugün</button>
+  <button data-tab="cards"><span class="e">🗂️</span>Kartlar</button>
+  <button data-tab="study"><span class="e">🎓</span>Çalış</button>
+  <button data-tab="settings"><span class="e">⚙️</span>Ayarlar</button>
+</nav>
+
+<script>
+const CARDS = [{"c": "phraseology", "t": "Affirm", "tr": "Evet", "ex": "Confirm runway zero five for departure? — Affirm.", "i": "Telsizde \"yes\" yerine kullanılır; \"affirmative\" ile karışmaması için kısadır."}, {"c": "phraseology", "t": "Negative", "tr": "Hayır / izin verilmedi / doğru değil", "ex": "Request direct BURSA. — Negative, maintain present heading.", "i": "Talebin reddi ya da bilginin yanlış olduğunu belirtir."}, {"c": "phraseology", "t": "Roger", "tr": "Son iletinizi tamamen aldım", "ex": "Turkish 2AB, QNH 1013. — Roger, 1013.", "i": "Yalnızca alındığını bildirir; evet/hayır ya da okuma (read back) yerine geçmez."}, {"c": "phraseology", "t": "Wilco", "tr": "Anladım, uygulayacağım", "ex": "Report passing flight level 100. — Wilco, Turkish 2AB.", "i": "Will comply kısaltmasıdır. \"Roger wilco\" demek gereksiz tekrardır."}, {"c": "phraseology", "t": "Say again", "tr": "Tekrar edin", "ex": "Turkish 2AB, say again your altitude.", "i": "\"Repeat\" kullanılmaz; askeri telsizde başka anlamı vardır."}, {"c": "phraseology", "t": "Standby", "tr": "Bekleyin, sizi arayacağım", "ex": "Request higher. — Standby.", "i": "Bir müsaade ya da onay değildir; sadece beklemeyi ister."}, {"c": "phraseology", "t": "Read back", "tr": "Mesajı doğrulama için aynen tekrar edin", "ex": "Turkish 2AB, read back clearance.", "i": "Pist, irtifa, başlık, hız, squawk ve frekans talimatları her zaman okunur."}, {"c": "phraseology", "t": "Correction", "tr": "Düzeltme; doğrusu…", "ex": "Climb flight level 240, correction, flight level 220.", "i": "Aynı iletim içinde yapılan hatayı düzeltir."}, {"c": "phraseology", "t": "Disregard", "tr": "Göz ardı edin", "ex": "Turn left heading 090, disregard.", "i": "Son iletilen mesaj geçersizdir."}, {"c": "phraseology", "t": "Unable", "tr": "Talimata uyamıyorum", "ex": "Climb flight level 380. — Unable due weight, Turkish 2AB.", "i": "Pilot nedenini kısaca belirtir; kontrolör alternatif verir."}, {"c": "phraseology", "t": "Hold short of runway 27", "tr": "27 pistinin önünde (tutma noktasında) bekleyin", "ex": "Turkish 2AB, taxi to holding point A3, hold short of runway 27.", "i": "Okunması zorunludur; pist ihlallerinin (runway incursion) önlenmesinde kritiktir."}, {"c": "phraseology", "t": "Line up and wait", "tr": "Piste girin, hizalanın ve bekleyin", "ex": "Turkish 2AB, runway 35R, line up and wait.", "i": "Kalkış müsaadesi değildir; kalkış için ayrıca müsaade beklenir."}, {"c": "phraseology", "t": "Cleared for take-off", "tr": "Kalkış için müsaadelisiniz", "ex": "Turkish 2AB, wind 340 degrees 8 knots, runway 35R, cleared for take-off.", "i": "\"Take-off\" kelimesi yalnızca gerçek kalkış müsaadesinde veya iptalinde kullanılır."}, {"c": "phraseology", "t": "Cleared to land", "tr": "İniş için müsaadelisiniz", "ex": "Turkish 2AB, runway 05, wind calm, cleared to land.", "i": "Müsaade pist adıyla birlikte okunur."}, {"c": "phraseology", "t": "Go around", "tr": "Pas geçin", "ex": "Turkish 2AB, go around, I say again, go around, vehicle on runway.", "i": "Pilot da gerekirse kendi kararıyla pas geçip \"going around\" der."}, {"c": "phraseology", "t": "Expedite", "tr": "Hızlandırın / acele edin", "ex": "Expedite climb through flight level 150.", "i": "Tırmanma, alçalma veya pisti terk etme gibi işlemler için kullanılır."}, {"c": "phraseology", "t": "Maintain", "tr": "Muhafaza edin", "ex": "Maintain flight level 110 until further advised.", "i": "İrtifa, hız veya başlığın sabit tutulmasını ister."}, {"c": "phraseology", "t": "Squawk 4521", "tr": "Transponder kodunu 4521 yapın", "ex": "Turkish 2AB, squawk 4521.", "i": "Squawk kodu her zaman okunur (read back)."}, {"c": "phraseology", "t": "Squawk ident", "tr": "Transponder IDENT tuşuna basın", "ex": "Turkish 2AB, squawk ident.", "i": "Radar ekranında uçağınızı vurgulayarak tanınmanızı sağlar."}, {"c": "phraseology", "t": "Squawk 7700", "tr": "Acil durum kodu", "ex": "Mayday, Turkish 2AB, squawking 7700.", "i": "7700 acil durum, 7600 telsiz arızası, 7500 yasadışı müdahale."}, {"c": "phraseology", "t": "Mayday", "tr": "Tehlike (distress) çağrısı", "ex": "Mayday, mayday, mayday, Turkish 2AB, engine fire, returning to field.", "i": "Ciddi ve yakın tehlike; üç kez söylenir ve tüm trafikten önceliklidir."}, {"c": "phraseology", "t": "Pan-pan", "tr": "Aciliyet (urgency) çağrısı", "ex": "Pan-pan, pan-pan, pan-pan, Turkish 2AB, sick passenger on board.", "i": "Acil yardım gerektirmeyen ama öncelik isteyen durumlar."}, {"c": "phraseology", "t": "Minimum fuel", "tr": "Yakıt minimum seviyede", "ex": "Istanbul Approach, Turkish 2AB, minimum fuel.", "i": "Acil durum ilanı değildir; daha fazla gecikmeye toleransın kalmadığını bildirir."}, {"c": "phraseology", "t": "Contact Ankara Control 128.6", "tr": "Ankara Kontrol ile 128.6'dan irtibat kurun", "ex": "Turkish 2AB, contact Ankara Control 128.6. — 128.6, Turkish 2AB.", "i": "Frekans değişimleri okunur, sonra yeni frekansta ilk çağrı yapılır."}, {"c": "phraseology", "t": "Monitor", "tr": "Frekansı dinleyin (çağrı yapmayın)", "ex": "Turkish 2AB, monitor Istanbul Tower 118.1.", "i": "Contact'tan farklı olarak ilk çağrı yapılmaz, sadece dinlenir."}, {"c": "phraseology", "t": "Report established", "tr": "Yaklaşmaya oturunca rapor verin", "ex": "Cleared ILS approach runway 05, report established.", "i": "ILS'de genellikle localizer üzerine yerleşince bildirilir."}, {"c": "phraseology", "t": "Radar contact", "tr": "Radar teması kuruldu", "ex": "Turkish 2AB, radar contact, climb flight level 150.", "i": "Uçak radarda tanımlandı; radar hizmeti başladı."}, {"c": "phraseology", "t": "Traffic, 2 o'clock, 5 miles", "tr": "Trafik saat 2 yönünde, 5 mil mesafede", "ex": "Traffic, 2 o'clock, 5 miles, opposite direction, 1000 feet below.", "i": "Pilot gördüyse \"traffic in sight\", görmediyse \"negative contact\" der."}, {"c": "phraseology", "t": "Negative contact", "tr": "Trafiği göremiyorum", "ex": "Traffic 10 o'clock, 3 miles. — Negative contact, Turkish 2AB.", "i": "Bildirilen trafiğin gözle görülmediğini belirtir."}, {"c": "phraseology", "t": "Vacate runway via B4", "tr": "Pisti B4 üzerinden terk edin", "ex": "Turkish 2AB, vacate via B4, contact Ground 121.8.", "i": "Pisti terk ettikten sonra pilot \"runway vacated\" der."}, {"c": "phraseology", "t": "Backtrack", "tr": "Pistte ters yönde taksi edin", "ex": "Enter runway 23 and backtrack.", "i": "Paralel taksiyolu olmayan meydanlarda kullanılır."}, {"c": "phraseology", "t": "Caution wake turbulence", "tr": "Dikkat, iz türbülansı", "ex": "Caution wake turbulence, preceding Boeing 777 on final.", "i": "Ağır uçağın arkasındaki uçağa uyarı olarak verilir."}, {"c": "phraseology", "t": "Cleared direct", "tr": "Direkt müsaadelisiniz", "ex": "Turkish 2AB, cleared direct ERSEN.", "i": "Rotadaki ara noktaları atlayıp doğrudan noktaya gidilir."}, {"c": "phraseology", "t": "How do you read?", "tr": "Beni nasıl duyuyorsunuz?", "ex": "Istanbul Ground, Turkish 2AB, radio check 121.8, how do you read? — Read you five.", "i": "Okunabilirlik 1 (okunmuyor) ile 5 (mükemmel) arasındadır."}, {"c": "phraseology", "t": "Behind the landing A320, line up behind", "tr": "İnen A320'nin arkasından piste girin", "ex": "Behind the landing A320 on short final, runway 05, line up and wait behind.", "i": "Koşullu müsaade: uçak tanıtılır ve koşul hem başta hem sonda söylenir."}, {"c": "phraseology", "t": "Request", "tr": "Talep ediyorum", "ex": "Turkish 2AB, request flight level 360.", "i": "Pilotun talebini başlatır."}, {"c": "phraseology", "t": "Approved", "tr": "Onaylandı", "ex": "Request start-up. — Start-up approved.", "i": "Talep edilen işleme izin verildiğini belirtir."}, {"c": "phraseology", "t": "Break break", "tr": "Ayrı istasyonlara giden mesajları ayırma", "ex": "Turkish 2AB turn left heading 270, break break, Pegasus 7XY descend flight level 80.", "i": "Yoğun frekansta farklı uçaklara verilen mesajları ayırır."}, {"c": "phraseology", "t": "Check", "tr": "Kontrol edin", "ex": "Check gear down and locked.", "i": "Bir sistem ya da prosedürün kontrol edilmesini ister."}, {"c": "phraseology", "t": "Hold as published", "tr": "Yayımlanmış bekleme paterninde bekleyin", "ex": "Turkish 2AB, hold at ERSEN as published, expect approach time 1435.", "i": "Kontrolör genellikle beklenen yaklaşma zamanını (EAT) da verir."}, {"c": "abbreviations", "t": "METAR", "tr": "Rutin meydan hava raporu", "ex": "METAR LTFM 091350Z 04012KT 9999 FEW030 12/06 Q1018 NOSIG", "i": "Genellikle 30 dakikada bir (bazı meydanlarda saatlik) yayımlanır."}, {"c": "abbreviations", "t": "SPECI", "tr": "Özel (rutin dışı) hava raporu", "ex": "SPECI LTBA 091412Z 22025G38KT 3000 TSRA BKN015CB", "i": "Hava koşulları belirlenen eşiklerin ötesinde değişince yayımlanır."}, {"c": "abbreviations", "t": "TAF", "tr": "Meydan hava tahmini", "ex": "TAF LTFM 091100Z 0912/1018 04010KT 9999 SCT030", "i": "Genellikle 9, 24 veya 30 saatlik dönemi kapsar."}, {"c": "abbreviations", "t": "CAVOK", "tr": "Görüş ve bulut durumu iyi", "ex": "METAR LTAI 091350Z 18008KT CAVOK 24/12 Q1015", "i": "Görüş ≥10 km, 5000 ft (veya en yüksek MSA) altında bulut yok, CB/TCU yok, önemli hava yok."}, {"c": "abbreviations", "t": "NOSIG", "tr": "Önemli değişiklik beklenmiyor", "ex": "... Q1018 NOSIG", "i": "METAR sonundaki trend: sonraki 2 saatte önemli değişiklik beklenmez."}, {"c": "abbreviations", "t": "BECMG", "tr": "Giderek değişecek", "ex": "BECMG 0914/0916 25015KT", "i": "Belirtilen zaman aralığında kalıcı ve kademeli değişim."}, {"c": "abbreviations", "t": "TEMPO", "tr": "Geçici değişiklikler", "ex": "TEMPO 0918/0922 4000 SHRA", "i": "Her biri 1 saatten kısa ve toplamda dönemin yarısından az süren dalgalanmalar."}, {"c": "abbreviations", "t": "PROB30", "tr": "%30 olasılık", "ex": "PROB30 TEMPO 1003/1006 1500 BR", "i": "TAF'ta yalnızca PROB30 ve PROB40 kullanılır."}, {"c": "abbreviations", "t": "FM", "tr": "Şu saatten itibaren (from)", "ex": "FM091800 27015KT 9999 BKN020", "i": "Belirtilen andan itibaren koşullar tamamen değişir."}, {"c": "abbreviations", "t": "FEW", "tr": "Az bulutlu (1–2 okta)", "ex": "FEW030 — 3000 ft'te az bulut", "i": "Gökyüzünün 1/8 ile 2/8'i kapalı."}, {"c": "abbreviations", "t": "SCT", "tr": "Parçalı bulutlu (3–4 okta)", "ex": "SCT045 — 4500 ft'te parçalı bulut", "i": "Gökyüzünün 3/8 ile 4/8'i kapalı."}, {"c": "abbreviations", "t": "BKN", "tr": "Çok bulutlu (5–7 okta)", "ex": "BKN012 — 1200 ft'te çok bulutlu", "i": "BKN ve OVC katmanları tavanı (ceiling) belirler."}, {"c": "abbreviations", "t": "OVC", "tr": "Kapalı (8 okta)", "ex": "OVC004 — 400 ft'te tamamen kapalı", "i": "Gökyüzü tamamen bulutla kaplı."}, {"c": "abbreviations", "t": "NSC", "tr": "Önemli bulut yok", "ex": "METAR LTFJ ... 9999 NSC 15/08 Q1020", "i": "5000 ft altında bulut yok, CB/TCU yok, ama CAVOK koşulları sağlanmıyor."}, {"c": "abbreviations", "t": "CB", "tr": "Kümülonimbus (oraj bulutu)", "ex": "BKN025CB", "i": "Türbülans, buzlanma, dolu ve rüzgâr kesmesi riski; uçuş için en tehlikeli bulut."}, {"c": "abbreviations", "t": "TCU", "tr": "Kule şeklinde kümülüs", "ex": "SCT030TCU", "i": "Gelişmekte olan konvektif bulut; CB'ye dönüşebilir."}, {"c": "abbreviations", "t": "VV", "tr": "Dikey görüş", "ex": "VV002 — dikey görüş 200 ft", "i": "Gökyüzü sis vb. ile görünmüyorsa bulut tabanı yerine verilir."}, {"c": "abbreviations", "t": "RVR", "tr": "Pist görüş mesafesi", "ex": "R05/0550N — 05 pisti RVR 550 m, değişmiyor", "i": "Sonundaki U/D/N: artıyor / azalıyor / değişmiyor."}, {"c": "abbreviations", "t": "BR", "tr": "Pus", "ex": "3000 BR", "i": "Görüş 1000–5000 m arası; 1000 m altı FG (sis) olur."}, {"c": "abbreviations", "t": "FG", "tr": "Sis", "ex": "0300 FG VV001", "i": "Görüş 1000 m'nin altında."}, {"c": "abbreviations", "t": "TSRA", "tr": "Yağmurlu oraj", "ex": "+TSRA BKN020CB", "i": "Önündeki + kuvvetli, - hafif anlamına gelir."}, {"c": "abbreviations", "t": "SHRA", "tr": "Sağanak yağmur", "ex": "-SHRA SCT025TCU", "i": "SH (shower) konvektif bulutlardan gelen kısa süreli yağış."}, {"c": "abbreviations", "t": "FZRA", "tr": "Donan yağmur", "ex": "-FZRA OVC008", "i": "Yüzeye çarpınca donar; ciddi buzlanma riski."}, {"c": "abbreviations", "t": "VRB", "tr": "Değişken rüzgâr yönü", "ex": "VRB02KT", "i": "Hafif rüzgârda yön belirlenemiyorsa kullanılır."}, {"c": "abbreviations", "t": "G (Gust)", "tr": "Hamle", "ex": "27015G28KT — 270°'den 15 kt, hamle 28 kt", "i": "Ortalama hızı en az 10 kt aşan ani artışlar."}, {"c": "abbreviations", "t": "Q1013", "tr": "QNH 1013 hPa", "ex": "... 12/06 Q1013", "i": "Q harfi hPa cinsinden QNH'tır; ABD'de A2992 inHg kullanılır."}, {"c": "abbreviations", "t": "QNH", "tr": "Deniz seviyesine indirgenmiş basınç", "ex": "Descend altitude 5000 feet, QNH 1009.", "i": "Altimetre bu değerle meydan rakımını gösterir."}, {"c": "abbreviations", "t": "QFE", "tr": "Meydan seviyesindeki basınç", "ex": "QFE 1002", "i": "Altimetre yerde sıfır gösterir; askeri ve bazı ülkelerde kullanılır."}, {"c": "abbreviations", "t": "WS", "tr": "Rüzgâr kesmesi", "ex": "WS R23", "i": "Kısa mesafede rüzgâr yön/hızında ani değişim; kalkış ve inişte tehlikeli."}, {"c": "abbreviations", "t": "RMK", "tr": "Açıklamalar", "ex": "RMK AO2 SLP132", "i": "Raporun sonundaki ulusal ek bilgiler."}, {"c": "abbreviations", "t": "NOTAM", "tr": "Havacılara duyuru", "ex": "A1234/26 NOTAMN Q) LTBB/QMRLC ... E) RWY 05/23 CLSD", "i": "Uçuş emniyetini etkileyen geçici bilgiler; uçuş öncesi mutlaka okunur."}, {"c": "abbreviations", "t": "CLSD", "tr": "Kapalı", "ex": "RWY 18/36 CLSD DUE WIP", "i": "Pist, taksiyolu veya tesis kullanıma kapalı."}, {"c": "abbreviations", "t": "U/S", "tr": "Arızalı / hizmet dışı", "ex": "ILS RWY 05 U/S", "i": "Unserviceable. Cihaz veya tesis çalışmıyor."}, {"c": "abbreviations", "t": "WIP", "tr": "Devam eden çalışma", "ex": "TWY B WIP, CAUTION", "i": "Work in progress; inşaat veya bakım."}, {"c": "abbreviations", "t": "AVBL", "tr": "Kullanılabilir", "ex": "RWY 35R AVBL FOR LDG ONLY", "i": "Available."}, {"c": "abbreviations", "t": "SIGMET", "tr": "Önemli meteorolojik bilgi", "ex": "SIGMET 3 VALID 091200/091600 SEV TURB FCST", "i": "Oraj, şiddetli türbülans, buzlanma, volkanik kül gibi tehlikeler için yayımlanır."}, {"c": "abbreviations", "t": "ATIS", "tr": "Otomatik terminal bilgi servisi", "ex": "Information Kilo, runway 05 in use, QNH 1016.", "i": "İlk çağrıda \"information Kilo received\" gibi harf bildirilir."}, {"c": "abbreviations", "t": "PAPI", "tr": "Hassas yaklaşma yolu göstergesi", "ex": "PAPI RWY 23 U/S", "i": "2 beyaz 2 kırmızı: doğru süzülüş yolu (genellikle 3°)."}, {"c": "abbreviations", "t": "AMSL / AGL", "tr": "Ortalama deniz seviyesinden / yerden yükseklik", "ex": "Obstacle 450 ft AGL, 1200 ft AMSL", "i": "Mânia ve irtifa bilgilerinde referans noktasını belirtir."}, {"c": "abbreviations", "t": "ILS", "tr": "Aletli iniş sistemi", "ex": "ILS RWY 05 CAT II AVBL", "i": "Localizer (yatay) ve glide slope (dikey) rehberliği verir."}, {"c": "dispatch", "t": "OFP", "tr": "Operasyonel uçuş planı", "ex": "Captain, here is your OFP with alternate LTBA.", "i": "Rota, yakıt, ağırlık, zaman ve alternatif hesaplarını içeren uçuş planı."}, {"c": "dispatch", "t": "ATC FPL", "tr": "ATC uçuş planı", "ex": "The ATC flight plan was filed via Eurocontrol IFPS.", "i": "ICAO formatında ATS birimlerine gönderilen plan."}, {"c": "dispatch", "t": "MTOW", "tr": "Azami kalkış ağırlığı", "ex": "TOW 74.2 t is within MTOW 78 t.", "i": "Uçağın sertifikalı en yüksek kalkış ağırlığı."}, {"c": "dispatch", "t": "MLW", "tr": "Azami iniş ağırlığı", "ex": "Planned LW must not exceed MLW 66 t.", "i": "Kalkış ağırlığı + yakıt yakımı hesabıyla kontrol edilir."}, {"c": "dispatch", "t": "MZFW", "tr": "Azami yakıtsız ağırlık", "ex": "ZFW 61.8 t, MZFW 62.5 t — limiting.", "i": "Kanat kökü yüklemesi nedeniyle sınırlıdır; yakıt hariç tüm ağırlık."}, {"c": "dispatch", "t": "DOW", "tr": "Kuru operasyon ağırlığı", "ex": "DOW includes crew, catering and water.", "i": "Boş uçak + ekip + ikram + operasyonel ekipman; yük ve yakıt hariç."}, {"c": "dispatch", "t": "ZFW", "tr": "Yakıtsız ağırlık", "ex": "ZFW = DOW + traffic load.", "i": "DOW'a yolcu, bagaj, kargo ve posta eklenince bulunur."}, {"c": "dispatch", "t": "TOW", "tr": "Kalkış ağırlığı", "ex": "TOW = ZFW + take-off fuel.", "i": "Taksi yakıtı düşüldükten sonraki kalkış anındaki ağırlık."}, {"c": "dispatch", "t": "Trip fuel", "tr": "Yolculuk yakıtı", "ex": "Trip fuel IST–LHR: 11.4 t.", "i": "Kalkıştan varış meydanına inişe kadar gereken yakıt."}, {"c": "dispatch", "t": "Contingency fuel", "tr": "Beklenmeyen durum yakıtı", "ex": "Contingency 5% of trip: 570 kg.", "i": "Planlanmayan değişiklikler için; tipik olarak trip yakıtının %5'i (EASA'da en az 5 dk bekleme yakıtı)."}, {"c": "dispatch", "t": "Alternate fuel", "tr": "Yedek meydan yakıtı", "ex": "Alternate fuel to LTBA: 1.9 t.", "i": "Varışta pas geçme, tırmanma, yedek meydana uçuş ve iniş için."}, {"c": "dispatch", "t": "Final reserve fuel", "tr": "Son rezerv yakıt", "ex": "Final reserve 30 min: 1.1 t.", "i": "Jetlerde yedek meydan üzerinde 1500 ft'te 30 dk bekleme yakıtı; asla planlı kullanılmaz."}, {"c": "dispatch", "t": "Extra fuel", "tr": "Ek yakıt", "ex": "Captain requested 800 kg extra due to weather.", "i": "Kaptanın takdiriyle (discretionary) eklenen yakıt."}, {"c": "dispatch", "t": "Taxi fuel", "tr": "Taksi yakıtı", "ex": "Taxi fuel at LTFM: 300 kg.", "i": "Motor çalıştırma ve kalkışa kadar taksi için."}, {"c": "dispatch", "t": "Block fuel", "tr": "Toplam (blok) yakıt", "ex": "Block fuel 16.2 t, ramp weight 79.1 t.", "i": "Taksi + trip + contingency + alternate + final reserve + extra."}, {"c": "dispatch", "t": "Tankering", "tr": "Ekonomik yakıt taşıma", "ex": "Fuel is cheaper at base, we tanker 3 t for the return leg.", "i": "Pahalı meydanda yakıt almamak için fazla yakıt taşımak; fazla ağırlık ek yakıt yakar."}, {"c": "dispatch", "t": "Cost Index", "tr": "Maliyet endeksi", "ex": "Cost index 30 for today's sector.", "i": "Zaman maliyeti / yakıt maliyeti oranı; hız ve yakıt dengesini belirler."}, {"c": "dispatch", "t": "Destination alternate", "tr": "Varış yedek meydanı", "ex": "Destination alternate for LTAI: LTBS.", "i": "Varışa inilemezse gidilecek meydan."}, {"c": "dispatch", "t": "Take-off alternate", "tr": "Kalkış yedek meydanı", "ex": "Weather below landing minima at departure, take-off alternate required.", "i": "Kalkıştan sonra kalkış meydanına geri dönülemezse kullanılır."}, {"c": "dispatch", "t": "ETOPS / EDTO", "tr": "Uzatılmış menzilli çift motorlu operasyon", "ex": "120-minute ETOPS area of operation.", "i": "Çift motorlu uçağın uygun meydandan belirli süreden uzak uçuşu."}, {"c": "dispatch", "t": "MEL", "tr": "Asgari teçhizat listesi", "ex": "APU generator inoperative, dispatched under MEL 24-22-01.", "i": "Hangi arızalı ekipmanla, hangi koşullarda uçulabileceğini belirtir."}, {"c": "dispatch", "t": "CDL", "tr": "Konfigürasyon sapma listesi", "ex": "Missing flap fairing, dispatch under CDL with performance penalty.", "i": "Eksik dış parçalarla uçuş ve performans cezaları."}, {"c": "dispatch", "t": "Load sheet", "tr": "Yükleme ve denge belgesi", "ex": "Final load sheet signed by the captain.", "i": "Ağırlıklar, yük dağılımı ve CG/trim bilgileri."}, {"c": "dispatch", "t": "LIR", "tr": "Yükleme talimat raporu", "ex": "Ramp agent loads holds per the LIR.", "i": "Bagaj ve kargonun hangi ambara yükleneceğini gösterir."}, {"c": "dispatch", "t": "NOTOC", "tr": "Kaptana tehlikeli madde bildirimi", "ex": "NOTOC: 2 packages lithium batteries, hold 4.", "i": "Uçaktaki tehlikeli madde ve özel yüklerin kaptana bildirilmesi."}, {"c": "dispatch", "t": "CG / MAC%", "tr": "Ağırlık merkezi / ortalama aerodinamik veter yüzdesi", "ex": "Take-off CG 27.5% MAC, within limits.", "i": "Denge sınırları içinde olmalı; trim ayarı buna göre yapılır."}, {"c": "dispatch", "t": "CTOT", "tr": "Hesaplanmış kalkış zamanı (slot)", "ex": "Your CTOT is 1425, slot window -5 / +10 minutes.", "i": "Eurocontrol NM'nin verdiği slot; -5 / +10 dk tolerans."}, {"c": "dispatch", "t": "EOBT", "tr": "Tahmini blok çıkış zamanı", "ex": "Update EOBT to 1350, passengers delayed.", "i": "Uçağın park yerinden ayrılma zamanı; 15 dk'dan fazla değişirse güncellenir."}, {"c": "dispatch", "t": "ATFM", "tr": "Hava trafik akış yönetimi", "ex": "ATFM delay 35 minutes due to ATC capacity.", "i": "Kapasite aşımında talebi dengelemek için uygulanan düzenleme."}, {"c": "dispatch", "t": "OCC", "tr": "Operasyon kontrol merkezi", "ex": "OCC decided to swap aircraft for flight TK1979.", "i": "Uçuşları, uçakları ve ekipleri anlık yöneten merkez."}, {"c": "dispatch", "t": "FDP", "tr": "Uçuş görev periyodu", "ex": "Crew FDP limit reached, standby crew called.", "i": "Görev başlangıcından son uçuşun motor kapamasına kadar; limitli ve izlenir."}, {"c": "dispatch", "t": "Turnaround", "tr": "Uçağın yer hizmet süresi (dönüş)", "ex": "Planned turnaround 45 minutes.", "i": "İnişten sonraki kalkışa hazırlık; yakıt, temizlik, ikram, boarding."}, {"c": "dispatch", "t": "Off-block / On-block", "tr": "Blok çıkış / blok giriş", "ex": "Off-block 1402, on-block 1735, block time 3:33.", "i": "Blok süresi: takozların çekilmesinden tekrar konmasına kadar."}, {"c": "dispatch", "t": "Redispatch", "tr": "Yeniden dispatch (tekrar planlama)", "ex": "Fuel planned with redispatch point at ANKARA.", "i": "Uçuş sırasında karar noktasında varış değiştirilerek yakıt tasarrufu."}, {"c": "dispatch", "t": "PIC", "tr": "Sorumlu kaptan pilot", "ex": "Final fuel decision rests with the PIC.", "i": "Pilot in command; uçuştan nihai sorumlu."}, {"c": "dispatch", "t": "Flight watch", "tr": "Uçuş takibi", "ex": "Dispatch monitors the flight via flight watch.", "i": "Uçuş boyunca hava, NOTAM ve gelişmelerin izlenip ekibe iletilmesi."}, {"c": "dispatch", "t": "Weather minima", "tr": "Meteorolojik minimumlar", "ex": "Alternate forecast must be above planning minima.", "i": "İniş/kalkış için gereken asgari görüş ve tavan değerleri."}, {"c": "dispatch", "t": "Diversion", "tr": "Yedek meydana yönlenme", "ex": "Due to fog, flight diverted to LTBA.", "i": "Varışa inilemediğinde alternatif meydana gitme."}, {"c": "dispatch", "t": "AOG", "tr": "Yerde kalan uçak (arıza)", "ex": "Aircraft AOG in ESB, spare part on next flight.", "i": "Aircraft on ground; uçuşa elverişsizlik nedeniyle beklemede."}, {"c": "dispatch", "t": "Crew briefing", "tr": "Ekip brifingi", "ex": "Crew briefing at 0610 in the briefing room.", "i": "Uçuş öncesi ekibin rota, hava, yük ve özel durumlar hakkında bilgilendirilmesi."}, {"c": "cabin", "t": "Doors to automatic and cross-check", "tr": "Kapıları otomatiğe alın ve çapraz kontrol edin", "ex": "Cabin crew, doors to automatic and cross-check.", "i": "Kaydırakların (slide) silahlandırılması; karşı kapıdaki ekip kontrol eder."}, {"c": "cabin", "t": "Doors to manual and cross-check", "tr": "Kapıları manuele alın ve çapraz kontrol edin", "ex": "Cabin crew, doors to manual and cross-check.", "i": "Park yerinde kapı açılmadan önce kaydıraklar devre dışı bırakılır."}, {"c": "cabin", "t": "Cross-check", "tr": "Çapraz kontrol", "ex": "Door 1 left armed, cross-check complete.", "i": "Bir ekip üyesinin işini diğerinin doğrulaması."}, {"c": "cabin", "t": "Cabin secure", "tr": "Kabin emniyete alındı", "ex": "Captain, cabin is secure for take-off.", "i": "Yolcular oturdu, kemerler bağlı, mutfak ve bagaj gözleri kilitli."}, {"c": "cabin", "t": "Cabin crew, seats for take-off", "tr": "Kabin ekibi, kalkış için yerlerinize", "ex": "Cabin crew, seats for take-off.", "i": "Kalkıştan hemen önce kokpitten yapılan anons."}, {"c": "cabin", "t": "Brace, brace", "tr": "Darbe pozisyonu alın", "ex": "Brace, brace! Heads down, stay down!", "i": "Planlı acil inişte darbeden hemen önce verilen komut."}, {"c": "cabin", "t": "Evacuate", "tr": "Tahliye edin", "ex": "Evacuate, evacuate! Unfasten your seatbelts, come this way!", "i": "Kaptanın tahliye komutu; kabin ekibi kapıları açıp yolcuları yönlendirir."}, {"c": "cabin", "t": "Attention, crew at stations", "tr": "Dikkat, ekip istasyonlara", "ex": "Attention, crew at stations.", "i": "Olası tahliyeye hazırlık; ekip kapı başında komut bekler."}, {"c": "cabin", "t": "Cabin crew, normal operations", "tr": "Kabin ekibi, normal operasyona dönün", "ex": "Cabin crew, normal operations.", "i": "Tahliye gerekmedi; normal işleyişe dönülür."}, {"c": "cabin", "t": "Purser / SCCM", "tr": "Kabin amiri", "ex": "The purser will brief you before boarding.", "i": "Senior Cabin Crew Member; kabinin sorumlusu."}, {"c": "cabin", "t": "Galley", "tr": "Mutfak (uçak mutfağı)", "ex": "Please secure the galley before landing.", "i": "Yiyecek-içecek hazırlık alanı; kalkış/inişte kilitlenir."}, {"c": "cabin", "t": "Jump seat", "tr": "Ekip katlanır koltuğu", "ex": "Take your jump seat, turbulence expected.", "i": "Kabin ekibinin kalkış, iniş ve türbülansta oturduğu koltuk."}, {"c": "cabin", "t": "Trolley", "tr": "Servis arabası", "ex": "The trolley must be stowed during turbulence.", "i": "Servis için kullanılan araba; frenle kilitlenir."}, {"c": "cabin", "t": "Safety demonstration", "tr": "Emniyet gösterimi", "ex": "Ladies and gentlemen, please pay attention to the safety demonstration.", "i": "Kemer, oksijen maskesi, can yeleği ve çıkışların tanıtımı."}, {"c": "cabin", "t": "Exit row briefing", "tr": "Acil çıkış sırası bilgilendirmesi", "ex": "You are seated at an emergency exit; are you willing to assist?", "i": "Çıkış sırasındaki yolcuların uygunluğu ve görevleri kontrol edilir."}, {"c": "cabin", "t": "Overwing exit", "tr": "Kanat üstü çıkış", "ex": "Overwing exits are located in rows 12 and 13.", "i": "Kanat üzerinden tahliyeye izin veren pencere tipi çıkış."}, {"c": "cabin", "t": "Slide raft", "tr": "Kaydırak-sal", "ex": "The slide raft can be detached for ditching.", "i": "Suya iniş durumunda sal olarak kullanılabilen kaydırak."}, {"c": "cabin", "t": "Life vest", "tr": "Can yeleği", "ex": "Your life vest is under your seat. Do not inflate it inside the aircraft.", "i": "Uçak içinde şişirilmez; çıkışta şişirilir."}, {"c": "cabin", "t": "Oxygen mask", "tr": "Oksijen maskesi", "ex": "Pull the mask towards you, place it over your nose and mouth.", "i": "Basınç kaybında tavandan düşer; önce kendinize takın."}, {"c": "cabin", "t": "Decompression", "tr": "Basınç kaybı", "ex": "Rapid decompression! Masks on!", "i": "Kabin basıncının ani veya yavaş kaybı; acil alçalma yapılır."}, {"c": "cabin", "t": "PBE", "tr": "Koruyucu solunum cihazı", "ex": "Don the PBE before fighting the fire.", "i": "Protective Breathing Equipment; duman ve yangında ekip için."}, {"c": "cabin", "t": "Halon extinguisher", "tr": "Halon yangın söndürücü", "ex": "Use the halon extinguisher on the oven fire.", "i": "Elektrik ve sıvı yangınlarında kullanılan söndürücü."}, {"c": "cabin", "t": "Fasten seat belt sign", "tr": "Kemerlerinizi bağlayın işareti", "ex": "The captain has switched on the fasten seat belt sign.", "i": "Türbülans ve kalkış/inişte yanar."}, {"c": "cabin", "t": "Turbulence, cabin crew take your seats", "tr": "Türbülans, kabin ekibi yerlerine", "ex": "Cabin crew, take your seats immediately.", "i": "Şiddetli türbülans beklentisinde servis durdurulur."}, {"c": "cabin", "t": "Sterile cockpit", "tr": "Steril kokpit", "ex": "We are below 10,000 feet, sterile cockpit applies.", "i": "Kritik uçuş fazlarında acil olmadıkça kokpit aranmaz."}, {"c": "cabin", "t": "Interphone", "tr": "Ekip içi telefon", "ex": "Call the flight deck on the interphone.", "i": "Kokpit ve kabin istasyonları arasında iletişim."}, {"c": "cabin", "t": "PA", "tr": "Yolcu anons sistemi", "ex": "Make a PA before starting the service.", "i": "Public Address; kabine yapılan anonslar."}, {"c": "cabin", "t": "Headcount", "tr": "Yolcu sayımı", "ex": "Headcount does not match the load sheet, please recount.", "i": "Kabindeki yolcu sayısının belgeyle karşılaştırılması."}, {"c": "cabin", "t": "Boarding complete", "tr": "Biniş tamamlandı", "ex": "Boarding complete, 178 passengers on board.", "i": "Tüm yolcular uçakta; kapı kapatmaya hazırlık."}, {"c": "cabin", "t": "UM", "tr": "Refakatsiz çocuk", "ex": "We have one UM in seat 3C, handover at destination.", "i": "Unaccompanied minor; özel takip ve teslim prosedürü vardır."}, {"c": "cabin", "t": "WCHR", "tr": "Tekerlekli sandalye yolcusu", "ex": "Two WCHR passengers, boarding first.", "i": "Uzun mesafe yürüyemeyen ama merdiven çıkabilen yolcu kodu."}, {"c": "cabin", "t": "PRM", "tr": "Hareket kısıtlı yolcu", "ex": "PRM passengers are seated away from exit rows.", "i": "Passenger with reduced mobility; özel yardım gerektirir."}, {"c": "cabin", "t": "Disruptive passenger", "tr": "Kural dışı davranan yolcu", "ex": "Inform the captain about the disruptive passenger in row 22.", "i": "Ekip talimatlarına uymayan, emniyeti tehlikeye atan yolcu."}, {"c": "cabin", "t": "Infant seat belt", "tr": "Bebek emniyet kemeri", "ex": "Here is the infant belt, attach it to your own seat belt.", "i": "Kucakta seyahat eden bebek için ek kemer."}, {"c": "cabin", "t": "Pre-flight check", "tr": "Uçuş öncesi kontrol", "ex": "Complete your pre-flight checks of emergency equipment.", "i": "Acil durum ekipmanı ve kabin kontrolü."}, {"c": "cabin", "t": "First aid kit", "tr": "İlk yardım çantası", "ex": "Bring the first aid kit to row 15.", "i": "Doktor kiti (emergency medical kit) ayrıca bulunur."}, {"c": "cabin", "t": "Is there a doctor on board?", "tr": "Uçakta doktor var mı?", "ex": "Ladies and gentlemen, if there is a doctor on board, please identify yourself.", "i": "Tıbbi acil durumda yapılan anons."}, {"c": "cabin", "t": "Lavatory smoke detector", "tr": "Tuvalet duman dedektörü", "ex": "Tampering with the lavatory smoke detector is prohibited.", "i": "Tuvalette sigara içmeyi ve yangını algılar."}, {"c": "cabin", "t": "Overhead bin", "tr": "Üst bagaj dolabı", "ex": "Please place your bag in the overhead bin.", "i": "Kalkış ve inişte kapalı olmalıdır."}, {"c": "cabin", "t": "Debriefing", "tr": "Uçuş sonrası değerlendirme", "ex": "Short debriefing after landing at the crew room.", "i": "Uçuşta yaşananların ekipçe değerlendirilmesi."}];
+const CATS = {
+  phraseology:  {title:"ATC Frazeolojisi",    short:"ATC",        emoji:"📻"},
+  abbreviations:{title:"METAR / TAF / NOTAM", short:"WX / NOTAM", emoji:"⛅"},
+  dispatch:     {title:"Uçuş Harekat",        short:"DISPATCH",   emoji:"📋"},
+  cabin:        {title:"Kabin Ekibi",         short:"CABIN",      emoji:"🧑‍✈️"},
+};
+CARDS.forEach(c => c.id = c.c + "|" + c.t);
+const byId = Object.fromEntries(CARDS.map(c => [c.id, c]));
+
+// ---------- storage ----------
+function load(key, def){ try{ const v = localStorage.getItem(key); return v ? JSON.parse(v) : def; }catch(e){ return def; } }
+function save(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){} }
+let known = new Set(load("aw_known", []));
+let favs  = new Set(load("aw_favs", []));
+const saveKnown = () => save("aw_known", [...known]);
+const saveFavs  = () => save("aw_favs", [...favs]);
+
+// ---------- helpers ----------
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; } }
+function seededShuffle(arr, seed){ const r = mulberry32(seed), a = arr.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function shuffle(arr){ return seededShuffle(arr, (Math.random()*1e9)|0); }
+const DECK = seededShuffle(CARDS, 20261209);
+function dayIndex(d=new Date()){ return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()) - Date.UTC(2025,0,1)) / 864e5); }
+const todayCard = () => DECK[((dayIndex() % DECK.length) + DECK.length) % DECK.length];
+
+function speak(text){
+  if(!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-US"; u.rate = .9;
+  const v = speechSynthesis.getVoices().find(v => v.lang === "en-US");
+  if(v) u.voice = v;
+  speechSynthesis.speak(u);
+}
+
+function catProgress(cat){
+  const list = CARDS.filter(c => c.c === cat);
+  return {k: list.filter(c => known.has(c.id)).length, n: list.length};
+}
+
+// ---------- components ----------
+function cardHTML(c, {hide=false}={}){
+  const color = `var(--${c.c})`;
+  return `<div class="card fade ${hide?'hidden-meaning':''}" style="--cc:${color}" data-id="${esc(c.id)}">
+    <div class="top"><span>${CATS[c.c].emoji} ${CATS[c.c].short}</span><span class="sp"></span>
+      <button class="icon-btn" data-act="speak" aria-label="Dinle">🔊</button>
+      <button class="icon-btn ${favs.has(c.id)?'on':''}" data-act="fav" aria-label="Favori">${favs.has(c.id)?'★':'☆'}</button>
+    </div>
+    <div class="term">${esc(c.t)}</div>
+    <div class="tr">${esc(c.tr)}</div>
+    <div class="ex" data-act="speakex">“${esc(c.ex)}”</div>
+    <div class="info">${esc(c.i)}</div>
+  </div>`;
+}
+
+function catRow(cat, extra=""){
+  const p = catProgress(cat), pct = Math.round(p.k / p.n * 100);
+  return `<button class="item" ${extra}>
+    <span class="ic" style="background:color-mix(in srgb, var(--${cat}) 20%, transparent)">${CATS[cat].emoji}</span>
+    <span class="b"><div class="t">${CATS[cat].title}</div>
+      <div class="bar"><i style="width:${pct}%;background:var(--${cat})"></i></div>
+      <div class="s">${p.k}/${p.n} öğrenildi</div></span>
+    <span class="chev">›</span></button>`;
+}
+
+// global card button handling
+document.addEventListener("click", e => {
+  const btn = e.target.closest("[data-act]"); if(!btn) return;
+  const cardEl = btn.closest(".card"); if(!cardEl) return;
+  const c = byId[cardEl.dataset.id]; const act = btn.dataset.act;
+  if(act === "speak"){ e.stopPropagation(); speak(c.t); }
+  if(act === "speakex"){ e.stopPropagation(); speak(c.ex); }
+  if(act === "fav"){
+    e.stopPropagation();
+    favs.has(c.id) ? favs.delete(c.id) : favs.add(c.id); saveFavs();
+    btn.classList.toggle("on", favs.has(c.id)); btn.textContent = favs.has(c.id) ? "★" : "☆";
+  }
+});
+
+// ---------- router ----------
+const stack = [];
+let tab = "today";
+function setHeader(title, sub){ $("#title").textContent = title; $("#hdr").classList.toggle("sub", !!sub); }
+function render(){
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  const view = stack.length ? stack[stack.length-1] : {name: tab};
+  VIEWS[view.name](view);
+  window.scrollTo(0,0);
+}
+function push(v){ stack.push(v); history.pushState({d:stack.length}, ""); render(); }
+$("#back").onclick = () => history.back();
+window.addEventListener("popstate", () => { if(stack.length){ stack.pop(); render(); } });
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => { tab = b.dataset.tab; stack.length = 0; render(); });
+
+const isStandalone = window.navigator.standalone || matchMedia("(display-mode: standalone)").matches;
+
+const VIEWS = {
+  today(){
+    setHeader("AeroWord");
+    const d = new Date().toLocaleDateString("tr-TR",{weekday:"long",day:"numeric",month:"long"});
+    $("#main").innerHTML = `
+      ${isStandalone ? "" : `<div class="install">📲 <b>Uygulama gibi kullanmak için:</b> Safari'de alttaki <b>Paylaş</b> düğmesine dokun → <b>Ana Ekrana Ekle</b>.</div>`}
+      <div class="label">${d} · Günün kartı</div>
+      ${cardHTML(todayCard())}
+      <div class="label">Rastgele kart</div>
+      <button class="btn ghost" id="rnd">🔀 Karıştır</button>
+      <div id="rndcard" class="mt"></div>`;
+    $("#rnd").onclick = () => { $("#rndcard").innerHTML = cardHTML(CARDS[Math.floor(Math.random()*CARDS.length)]); };
+  },
+
+  cards(){
+    setHeader("Kartlar");
+    $("#main").innerHTML = `
+      <div class="label">Kategoriler</div>
+      <div class="list">${Object.keys(CATS).map(k => catRow(k, `data-cat="${k}"`)).join("")}</div>
+      <div class="label">Diğer</div>
+      <div class="list">
+        <button class="item" data-special="fav"><span class="ic" style="background:rgba(255,183,56,.18)">⭐</span><span class="b"><div class="t">Favoriler</div><div class="s">${favs.size} kart</div></span><span class="chev">›</span></button>
+        <button class="item" data-special="all"><span class="ic" style="background:rgba(255,255,255,.08)">🗂️</span><span class="b"><div class="t">Tüm kartlar</div><div class="s">${CARDS.length} kart</div></span><span class="chev">›</span></button>
+      </div>`;
+    document.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => push({name:"list", title:CATS[b.dataset.cat].title, filter:c => c.c === b.dataset.cat}));
+    document.querySelector('[data-special="fav"]').onclick = () => push({name:"list", title:"Favoriler", filter:c => favs.has(c.id)});
+    document.querySelector('[data-special="all"]').onclick = () => push({name:"list", title:"Tüm kartlar", filter:() => true});
+  },
+
+  list(v){
+    setHeader(v.title, true);
+    $("#main").innerHTML = `<input class="search" id="q" placeholder="🔍 Terim ya da anlam ara" autocomplete="off"><div id="res"></div>`;
+    const draw = () => {
+      const q = $("#q").value.trim().toLocaleLowerCase("tr");
+      const items = CARDS.filter(v.filter).filter(c => !q || c.t.toLocaleLowerCase("tr").includes(q) || c.tr.toLocaleLowerCase("tr").includes(q));
+      $("#res").innerHTML = items.length ? `<div class="list">${items.map(c => `
+        <button class="item" data-open="${esc(c.id)}"><span class="b"><div class="t">${esc(c.t)}</div><div class="s">${esc(c.tr)}</div></span>
+        ${known.has(c.id) ? '<span class="check">✓</span>' : ''}<span class="chev">›</span></button>`).join("")}</div>`
+        : `<div class="empty"><div class="big">📭</div>Kart yok</div>`;
+      document.querySelectorAll("[data-open]").forEach(b => b.onclick = () => push({name:"detail", id:b.dataset.open}));
+    };
+    $("#q").oninput = draw; draw();
+  },
+
+  detail(v){
+    const c = byId[v.id];
+    setHeader(CATS[c.c].title, true);
+    $("#main").innerHTML = cardHTML(c) + `<button class="btn ${known.has(c.id)?'ghost':'green'} mt" id="kn">${known.has(c.id) ? "↺ Öğrenilmedi olarak işaretle" : "✓ Öğrendim"}</button>`;
+    $("#kn").onclick = () => { known.has(c.id) ? known.delete(c.id) : known.add(c.id); saveKnown(); render(); };
+  },
+
+  study(){
+    setHeader("Çalış");
+    $("#main").innerHTML = `
+      <div class="label">Öğrenmediklerimi çalış</div>
+      <div class="list">${Object.keys(CATS).map(k => catRow(k, `data-study="${k}"`)).join("")}</div>
+      <div class="label">Karışık</div>
+      <div class="list"><button class="item" data-study="all"><span class="ic" style="background:rgba(255,255,255,.08)">🔀</span><span class="b"><div class="t">Tüm kategoriler</div><div class="s">15 kartlık tur</div></span><span class="chev">›</span></button></div>`;
+    document.querySelectorAll("[data-study]").forEach(b => b.onclick = () => {
+      const cat = b.dataset.study;
+      const pool = CARDS.filter(c => (cat === "all" || c.c === cat) && !known.has(c.id));
+      push({name:"session", cat, deck: shuffle(pool).slice(0,15), i:0, ok:0, shown:false});
+    });
+  },
+
+  session(v){
+    setHeader(v.cat === "all" ? "Karışık" : CATS[v.cat].title, true);
+    if(!v.deck.length){
+      $("#main").innerHTML = `<div class="empty"><div class="big">🎉</div><h2>Hepsi tamam!</h2>Bu kategorideki tüm kartları öğrendin. Ayarlar'dan ilerlemeyi sıfırlayabilirsin.</div>`;
+      return;
+    }
+    if(v.i >= v.deck.length){
+      $("#main").innerHTML = `<div class="empty"><div class="big">🏁</div><h2>Tur bitti</h2>${v.deck.length} karttan ${v.ok} tanesini bildin.</div>
+        <button class="btn" id="again">Yeni tur</button>`;
+      $("#again").onclick = () => {
+        const pool = CARDS.filter(c => (v.cat === "all" || c.c === v.cat) && !known.has(c.id));
+        Object.assign(v, {deck: shuffle(pool).slice(0,15), i:0, ok:0, shown:false}); render();
+      };
+      return;
+    }
+    const c = v.deck[v.i];
+    $("#main").innerHTML = `
+      <div class="bar" style="margin-top:0"><i style="width:${v.i / v.deck.length * 100}%;background:var(--amber)"></i></div>
+      <div class="progress-text">${v.i + 1} / ${v.deck.length}</div>
+      <div id="sc">${cardHTML(c, {hide: !v.shown})}</div>
+      <div class="mt">${v.shown
+        ? `<div class="row"><button class="btn red" id="no">↺ Tekrar</button><button class="btn green" id="yes">✓ Biliyorum</button></div>`
+        : `<button class="btn" id="show">Anlamını göster</button>`}</div>`;
+    const reveal = () => { v.shown = true; render(); };
+    if(!v.shown){ $("#show").onclick = reveal; $("#sc .card").onclick = reveal; }
+    else {
+      $("#yes").onclick = () => { known.add(c.id); saveKnown(); v.ok++; v.i++; v.shown = false; render(); };
+      $("#no").onclick  = () => { v.i++; v.shown = false; render(); };
+    }
+  },
+
+  settings(){
+    setHeader("Ayarlar");
+    $("#main").innerHTML = `
+      <div class="label">İlerleme</div>
+      <div class="list">${Object.keys(CATS).map(k => { const p = catProgress(k); return `<div class="item"><span class="ic">${CATS[k].emoji}</span><span class="b"><div class="t">${CATS[k].title}</div></span><span class="muted">${p.k}/${p.n}</span></div>`; }).join("")}
+        <div class="item"><span class="ic">✈️</span><span class="b"><div class="t">Toplam</div></span><span class="muted">${known.size}/${CARDS.length}</span></div>
+      </div>
+      <button class="btn red mt" id="reset">İlerlemeyi sıfırla</button>
+      <div class="label">Hakkında</div>
+      <div class="list"><div class="item"><span class="b"><div class="t">AeroWord 1.0</div><div class="s" style="white-space:normal">Eğitim amaçlıdır. Operasyonel kullanım için yürürlükteki ICAO, EASA ve SHGM dokümanlarını esas alın.</div></span></div></div>`;
+    $("#reset").onclick = () => { if(confirm("Tüm ilerleme silinsin mi?")){ known = new Set(); saveKnown(); render(); } };
+  },
+};
+
+render();
+if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
+</script>
+</body>
+</html>
